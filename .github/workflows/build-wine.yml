@@ -60,17 +60,14 @@ jobs:
           if [ -n "${{ github.event.inputs.wine_branch || '' }}" ]; then
             WINE_BRANCH="${{ github.event.inputs.wine_branch }}"
           else
-            # Auto-detect: use the default branch of GameNative/wine
-            WINE_BRANCH=$(gh api "repos/${WINE_REPO}" --jq '.default_branch')
-            echo "Auto-detected default branch: ${WINE_BRANCH}"
+            WINE_BRANCH="wine-11.3"
           fi
 
-          # Extract version number (e.g., "11.3" from "wine-11.3")
           WINE_VERSION="${WINE_BRANCH#wine-}"
 
-          WINE_SHA=$(gh api "repos/${WINE_REPO}/commits/${WINE_BRANCH}" --jq '.sha[:8]')
+          WINE_SHA=$(gh api "repos/${WINE_REPO}/commits/${WINE_BRANCH}" --jq '.sha')
           DATE=$(date +%Y%m%d)
-          RELEASE_TAG="wine-${WINE_VERSION}-build-${DATE}-${WINE_SHA}"
+          RELEASE_TAG="wine-${WINE_VERSION}-build-${DATE}-${WINE_SHA:0:8}"
 
           echo "wine_branch=${WINE_BRANCH}" >> "$GITHUB_OUTPUT"
           echo "wine_version=${WINE_VERSION}" >> "$GITHUB_OUTPUT"
