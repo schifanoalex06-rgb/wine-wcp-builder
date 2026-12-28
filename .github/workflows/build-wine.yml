@@ -115,19 +115,30 @@ jobs:
       - name: Install build dependencies
         run: sudo bash scripts/setup-deps.sh
 
+      
       # ── Clone Wine source ──────────────────────────────────────────────
       - name: Clone Wine
         run: |
           git clone --depth=1 --branch "${WINE_BRANCH}" \
             "https://github.com/${WINE_REPO}.git" wine-src
 
-      # ── Termux sysroot ──────────────────────────────────────────────────
+      # ── Apply FL Studio signature verification fix ────────────────────
+      - name: Apply FL Studio signature fix
+        working-directory: wine-src
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --depth=1 origin a358d7ecf13b420d7fa65d54fcad1f96003d7a48
+          git cherry-pick FETCH_HEAD
+
+      # ── Termux sysroot ─────────────────────────────────────────────────
       - name: Download termuxfs
         run: |
           mkdir -p "$HOME/termuxfs/${{ matrix.arch }}"
           cd "$HOME/termuxfs/${{ matrix.arch }}"
           wget -q "https://github.com/${TERMUXFS_REPO}/releases/download/${TERMUXFS_TAG}/termuxfs-${{ matrix.arch }}.tar"
           tar -xf "termuxfs-${{ matrix.arch }}.tar"
+
 
       # ── Android NDK ────────────────────────────────────────────────────
       - name: Cache Android NDK
