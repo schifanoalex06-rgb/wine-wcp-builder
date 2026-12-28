@@ -146,8 +146,8 @@ jobs:
       # ── Download Vulkan XML ────────────────────────────────
       - name: Download Vulkan XML
         run: |
-          wget -q https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/v1.4.34/xml/vk.xml -O wine-src/dlls/winevulkan/vk.xml
-          wget -q https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/v1.4.34/xml/video.xml -O wine-src/dlls/winevulkan/video.xml
+          wget -q "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/v1.4.34%204/xml/vk.xml" -O wine-src/dlls/winevulkan/vk.xml
+          wget -q "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/v1.4.34%204/xml/video.xml" -O wine-src/dlls/winevulkan/video.xml
 
       # ── Run autogen ────────────────────────────────────────
       - name: Run autogen
