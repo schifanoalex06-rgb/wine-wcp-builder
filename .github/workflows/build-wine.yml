@@ -135,7 +135,13 @@ jobs:
           chmod +x wine-src/build-scripts/*.sh
 
       # ── Apply FL Studio signature verification fix ────────────────────
-      
+      - name: Apply FL Studio Signature Fix
+        working-directory: wine-src
+        run: |
+          curl -fsSL https://github.com/GameNative/wine/commit/a358d7ecf13b420d7fa65d54fcad1f96003d7a48.patch -o fl-studio-fix.patch
+          patch -p1 --forward --batch < fl-studio-fix.patch
+          rm fl-studio-fix.patch
+
 
       # ── Termux sysroot ─────────────────────────────────────────────────
       - name: Download termuxfs
