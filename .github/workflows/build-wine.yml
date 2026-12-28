@@ -299,7 +299,7 @@ jobs:
           body: |
             ## Wine WCP for GameNative / Winlator
 
-            Based on Kron4ek Wine ${{ needs.check.outputs.wine_version }}
+            Based on WineHQ Wine ${{ needs.check.outputs.wine_version }}
             with GameNative Android/Bionic build scripts and patches.
 
             **Source commit:** `${{ needs.check.outputs.wine_sha }}`
