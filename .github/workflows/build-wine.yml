@@ -147,6 +147,9 @@ jobs:
       - name: Run autogen
         working-directory: wine-src
         run: |
+          pwd
+          ls -la
+          ls -la dlls/winevulkan/
           bash autogen.sh
 
       - name: Cache wine-tools
