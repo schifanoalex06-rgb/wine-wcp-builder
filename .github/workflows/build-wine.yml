@@ -119,10 +119,7 @@ jobs:
       # Download Wine 11.3 source
       - name: Fetch Wine 11.3 Source
         run: |
-          wget -q https://github.com/Kron4ek/Wine-Builds/releases/download/11.3/wine-11.3-src.tar.gz
-          mkdir -p wine-src
-          tar -xzf wine-11.3-src.tar.gz -C wine-src --strip-components=1
-          rm wine-11.3-src.tar.gz
+          git clone --depth 1 --branch wine-11.3 https://github.com/wine-mirror/wine.git wine-src
 
       # Download matching GameNative Android build scripts and patches
       - name: Fetch GameNative Build Scripts and Patches
