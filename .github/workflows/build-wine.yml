@@ -169,6 +169,7 @@ jobs:
           mv gamenative_repo/android/android_sysvshm ./android/android_sysvshm
           rm -rf gamenative_repo
           chmod +x build-scripts/*.sh autogen.sh
+          sed -i '2i set -e' build-scripts/build-step-arm64ec.sh
 
       - name: Apply FL Studio Signature Fix
         run: |
