@@ -148,7 +148,6 @@ jobs:
           chmod +x build-scripts/*.sh
 
       - name: Apply FL Studio Signature Fix
-            - name: Apply FL Studio Signature Fix
         run: |
           set -e
           curl -fsSL https://github.com/GameNative/wine/commit/a358d7ecf13b420d7fa65d54fcad1f96003d7a48.patch -o fl-studio-fix.patch
@@ -186,9 +185,8 @@ jobs:
         run: |
           bash build-scripts/build-step-arm64ec.sh --build-sysvshm
 
-      # ── Configure Wine ─────────────────────────────
+            # ── Configure Wine ─────────────────────────────
       - name: Configure Wine
-        working-directory: wine-src
         run: |
           bash build-scripts/build-step-arm64ec.sh --configure
 
@@ -197,19 +195,30 @@ jobs:
         if: always()
         run: |
           echo "===== COMPILER ERRORS ====="
-          grep -n -E "error:|fatal error:|cannot find|undefined reference" wine-src/config.log | tail -60
+          grep -n -E "error:|fatal error:|cannot find|undefined reference" config.log | tail -60 || true
           echo "===== COMPILER TEST DETAILS ====="
-          grep -n -A 25 -B 10 "conftest" wine-src/config.log | tail -100
+          grep -n -A 25 -B 10 "conftest" config.log | tail -100 || true
 
       # ── Build Wine ─────────────────────────────────
       - name: Build Wine
-        working-directory: wine-src
         run: |
           bash build-scripts/build-step-arm64ec.sh --build
+
+      # ── Install Wine ───────────────────────────────
       - name: Install Wine
-        working-directory: wine-src
         run: |
           bash build-scripts/build-step-${{ matrix.arch == 'aarch64' && 'arm64ec' || 'x86_64' }}.sh --install
+
+      # ── Package WCP ────────────────────────────────
+      - name: Download prefixPack
+        run: |
+          if [ "${{ matrix.arch }}" = "x86_64" ]; then
+            wget -q "https://github.com/${PREFIX_REPO}/raw/main/prefixPack-x86_64.txz" \
+              -O prefixPack.txz
+          else
+            wget -q "https://github.com/${PREFIX_REPO}/raw/main/prefixPack-arm64ec.txz" \
+              -O prefixPack.txz
+          fi
 
       # ── Package WCP ─────────────────────────────────────────────────────
       - name: Download prefixPack
