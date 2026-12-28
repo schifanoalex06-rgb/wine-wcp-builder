@@ -174,8 +174,15 @@ jobs:
         run: |
           set -e
           curl -fsSL https://github.com/GameNative/wine/commit/a358d7ecf13b420d7fa65d54fcad1f96003d7a48.patch -o fl-studio-fix.patch
-          patch --dry-run -p1 --forward --batch < fl-studio-fix.patch
-          patch -p1 --forward --batch < fl-studio-fix.patch
+
+          if patch --dry-run -R -p1 --batch < fl-studio-fix.patch >/dev/null 2>&1; then
+            echo "FL Studio signature fix is already included."
+          else
+            echo "Applying FL Studio signature fix."
+            patch --dry-run -p1 --forward --batch < fl-studio-fix.patch
+            patch -p1 --forward --batch < fl-studio-fix.patch
+          fi
+
           rm fl-studio-fix.patch
 
       - name: Download Vulkan XML
