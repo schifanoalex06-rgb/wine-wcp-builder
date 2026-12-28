@@ -173,14 +173,24 @@ jobs:
 
       - name: Fetch GameNative Build Scripts and Patches
         run: |
+          set -e
+
           git clone --depth 1 --branch proton_10.0 https://github.com/GameNative/proton-wine.git gamenative_repo
+
+          rm -rf build-scripts
+          rm -rf android/patches android/android_sysvshm
+
           mv gamenative_repo/build-scripts .
           mv gamenative_repo/autogen.sh .
+
           mkdir -p android
           mv gamenative_repo/android/patches ./android/patches
           mv gamenative_repo/android/android_sysvshm ./android/android_sysvshm
+
           rm -rf gamenative_repo
+
           chmod +x build-scripts/*.sh autogen.sh
+
           sed -i '2i set -e' build-scripts/build-step-arm64ec.sh
 
       - name: Apply FL Studio Signature Fix
