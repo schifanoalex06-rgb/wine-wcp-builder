@@ -26,7 +26,7 @@ PREFIX_PACK="${GITHUB_WORKSPACE:-$(pwd)}/prefixPack.txz"
 mkdir -p "${OUTPUT_DIR}"
 
 # Verify build output exists
-if [ ! -d "${COMPILED_DIR}/bin" ] || [ ! -d "${COMPILED_DIR}/lib" ]; then
+if [ ! -d "${COMPILED_DIR}/bin" ] || [ ! -d "${COMPILED_DIR}/lib" ] || [ ! -d "${COMPILED_DIR}/share" ]; then
   echo "ERROR: Build output not found at ${COMPILED_DIR}" >&2
   echo "Expected bin/ and lib/ directories." >&2
   exit 1
