@@ -112,7 +112,7 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
           df -h
 
-      - name: Install build dependencies
+            - name: Install build dependencies
         run: sudo bash scripts/setup-deps.sh
 
       - name: Cache Android NDK
@@ -131,25 +131,24 @@ jobs:
           unzip -q android-ndk-r27d-linux.zip
           mv android-ndk-r27d 27.3.13750724
 
-      # ── Fetch Wine 11.3 Source ─────────────────────────────
       - name: Fetch Wine 11.3 Source
         run: |
-          git clone --depth 1 --branch wine-11.3 https://github.com/wine-mirror/wine.git wine-src
-      # ── Download GameNative Build Scripts and Patches ─────
+          wget https://github.com/Kron4ek/Wine-Builds/releases/download/11.3/wine-11.3-src.tar.gz
+          tar -xzf wine-11.3-src.tar.gz
+          mv wine-11.3/* .
+          rm -rf wine-11.3 wine-11.3-src.tar.gz
+
       - name: Fetch GameNative Build Scripts and Patches
         run: |
           git clone --depth 1 --branch proton_10.0 https://github.com/GameNative/proton-wine.git gamenative_repo
-          cp -a gamenative_repo/build-scripts wine-src/
-          mkdir -p wine-src/android
-          cp -a gamenative_repo/android/. wine-src/android/
-          cp gamenative_repo/autogen.sh wine-src/
+          mv gamenative_repo/build-scripts .
+          mkdir -p android
+          mv gamenative_repo/android/patches ./android/patches
           rm -rf gamenative_repo
-          chmod +x wine-src/autogen.sh
-          chmod +x wine-src/build-scripts/*.sh
+          chmod +x build-scripts/*.sh
 
-      # ── Apply FL Studio Signature Fix ──────────────────────
       - name: Apply FL Studio Signature Fix
-        working-directory: wine-src
+            - name: Apply FL Studio Signature Fix
         run: |
           set -e
           curl -fsSL https://github.com/GameNative/wine/commit/a358d7ecf13b420d7fa65d54fcad1f96003d7a48.patch -o fl-studio-fix.patch
@@ -157,15 +156,12 @@ jobs:
           patch -p1 --forward --batch < fl-studio-fix.patch
           rm fl-studio-fix.patch
 
-      # ── Download Vulkan XML ────────────────────────────────
       - name: Download Vulkan XML
         run: |
-          wget -q https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/v1.4.344/xml/vk.xml -O wine-src/dlls/winevulkan/vk.xml
-          wget -q https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/v1.4.344/xml/video.xml -O wine-src/dlls/winevulkan/video.xml
+          wget -q https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/v1.4.344/xml/vk.xml -O dlls/winevulkan/vk.xml
+          wget -q https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/v1.4.344/xml/video.xml -O dlls/winevulkan/video.xml
 
-      # ── Run autogen ────────────────────────────────────────
       - name: Run autogen
-        working-directory: wine-src
         run: |
           bash autogen.sh
 
