@@ -193,10 +193,14 @@ jobs:
         run: |
           bash build-scripts/build-step-arm64ec.sh --build-sysvshm
 
-            # ── Configure Wine ─────────────────────────────
+                  # ── Configure Wine ─────────────────────────────
       - name: Configure Wine
         run: |
-          bash build-scripts/build-step-arm64ec.sh --configure
+          if [ "${{ matrix.arch }}" == "x86_64" ]; then
+            bash build-scripts/build-step-x86_64.sh --configure
+          else
+            bash build-scripts/build-step-arm64ec.sh --configure
+          fi
 
       # ── Diagnose Configure Failure ─────────────────
       - name: Diagnose Wine Configure Failure
@@ -210,12 +214,20 @@ jobs:
       # ── Build Wine ─────────────────────────────────
       - name: Build Wine
         run: |
-          bash build-scripts/build-step-arm64ec.sh --build
+          if [ "${{ matrix.arch }}" == "x86_64" ]; then
+            bash build-scripts/build-step-x86_64.sh --build
+          else
+            bash build-scripts/build-step-arm64ec.sh --build
+          fi
 
       # ── Install Wine ───────────────────────────────
       - name: Install Wine
         run: |
-          bash build-scripts/build-step-${{ matrix.arch == 'aarch64' && 'arm64ec' || 'x86_64' }}.sh --install
+          if [ "${{ matrix.arch }}" == "x86_64" ]; then
+            bash build-scripts/build-step-x86_64.sh --install
+          else
+            bash build-scripts/build-step-arm64ec.sh --install
+          fi
 
       # ── Package WCP ────────────────────────────────
       - name: Download prefixPack
