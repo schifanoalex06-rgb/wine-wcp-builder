@@ -221,6 +221,7 @@ jobs:
           fi
 
       # ── Install Wine ───────────────────────────────
+            # ── Install Wine ───────────────────────────────
       - name: Install Wine
         run: |
           if [ "${{ matrix.arch }}" == "x86_64" ]; then
@@ -230,17 +231,6 @@ jobs:
           fi
 
       # ── Package WCP ────────────────────────────────
-      - name: Download prefixPack
-        run: |
-          if [ "${{ matrix.arch }}" = "x86_64" ]; then
-            wget -q "https://github.com/${PREFIX_REPO}/raw/main/prefixPack-x86_64.txz" \
-              -O prefixPack.txz
-          else
-            wget -q "https://github.com/${PREFIX_REPO}/raw/main/prefixPack-arm64ec.txz" \
-              -O prefixPack.txz
-          fi
-
-      # ── Package WCP ─────────────────────────────────────────────────────
       - name: Download prefixPack
         run: |
           if [ "${{ matrix.arch }}" = "x86_64" ]; then
