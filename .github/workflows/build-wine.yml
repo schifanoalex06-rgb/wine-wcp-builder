@@ -125,6 +125,7 @@ jobs:
 
       - name: Download and extract termuxfs
         run: |
+          set -e
           mkdir -p $HOME/termuxfs/${{ matrix.arch }}
           cd $HOME/termuxfs/${{ matrix.arch }}
           wget https://github.com/GameNative/termux-on-gha/releases/download/build-20260218/termuxfs-${{ matrix.arch }}.tar
@@ -132,6 +133,7 @@ jobs:
 
       - name: Set up LLVM MinGW toolchain
         run: |
+          set -e
           mkdir -p $HOME/toolchains
           cd $HOME/toolchains
           wget https://github.com/bylaws/llvm-mingw/releases/download/20250920/llvm-mingw-20250920-ucrt-ubuntu-22.04-x86_64.tar.xz
