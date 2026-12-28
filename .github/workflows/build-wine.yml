@@ -176,16 +176,26 @@ jobs:
         run: |
           bash build-scripts/build-step-arm64ec.sh --build-sysvshm
 
+      # ── Configure Wine ─────────────────────────────
       - name: Configure Wine
         working-directory: wine-src
         run: |
-          bash build-scripts/build-step-${{ matrix.arch == 'aarch64' && 'arm64ec' || 'x86_64' }}.sh --configure
+          bash build-scripts/build-step-arm64ec.sh --configure
 
+      # ── Diagnose Configure Failure ─────────────────
+      - name: Diagnose Wine Configure Failure
+        if: always()
+        run: |
+          echo "===== COMPILER ERRORS ====="
+          grep -n -E "error:|fatal error:|cannot find|undefined reference" wine-src/config.log | tail -60
+          echo "===== COMPILER TEST DETAILS ====="
+          grep -n -A 25 -B 10 "conftest" wine-src/config.log | tail -100
+
+      # ── Build Wine ─────────────────────────────────
       - name: Build Wine
         working-directory: wine-src
         run: |
-          bash build-scripts/build-step-${{ matrix.arch == 'aarch64' && 'arm64ec' || 'x86_64' }}.sh --build
-
+          bash build-scripts/build-step-arm64ec.sh --build
       - name: Install Wine
         working-directory: wine-src
         run: |
