@@ -141,10 +141,9 @@ jobs:
 
       - name: Fetch Wine 11.3 Source
         run: |
-          wget https://github.com/Kron4ek/Wine-Builds/releases/download/11.3/wine-11.3-src.tar.gz
-          tar -xzf wine-11.3-src.tar.gz
-          mv wine-11.3/* .
-          rm -rf wine-11.3 wine-11.3-src.tar.gz
+          wget -q https://dl.winehq.org/wine/source/11.x/wine-11.3.tar.xz -O wine-11.3.tar.xz
+          tar -xJf wine-11.3.tar.xz --strip-components=1
+          rm wine-11.3.tar.xz
 
       - name: Fetch GameNative Build Scripts and Patches
         run: |
