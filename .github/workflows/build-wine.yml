@@ -123,13 +123,32 @@ jobs:
             "https://github.com/${WINE_REPO}.git" wine-src
 
       # ── Apply FL Studio signature verification fix ────────────────────
-      - name: Apply FL Studio signature fix
+      - name: Apply FL Studio signature verification fix
         working-directory: wine-src
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch --depth=2 origin a358d7ecf13b420d7fa65d54fcad1f96003d7a48
-          git cherry-pick FETCH_HEAD
+          git cherry-pick FETCH_HEAD || {
+            git checkout --ours -- dlls/crypt32/crypt32_private.h
+            python3 - <<'PY'
+          from pathlib import Path
+          p = Path("dlls/crypt32/crypt32_private.h")
+          s = p.read_text()
+          needle = "    BYTE **sig_value, DWORD *sig_len);\n"
+          addition = """    BYTE **sig_value, DWORD *sig_len);
+
+          /* Encodes authenticated attributes without changing their order. */
+          BOOL CRYPT_AsnEncodePKCSAttributesUnsorted(const CRYPT_ATTRIBUTES *attributes,
+           BYTE **pbEncoded, DWORD *pcbEncoded);
+          """
+          if needle not in s:
+              raise SystemExit("Could not find the expected declaration in crypt32_private.h")
+          p.write_text(s.replace(needle, addition, 1))
+          PY
+            git add dlls/crypt32/crypt32_private.h
+            git cherry-pick --continue
+          }
 
       # ── Termux sysroot ─────────────────────────────────────────────────
       - name: Download termuxfs
