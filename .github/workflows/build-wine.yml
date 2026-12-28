@@ -152,11 +152,12 @@ jobs:
           unzip -q android-ndk-r27d-linux.zip
           mv android-ndk-r27d 27.3.13750724
 
-      - name: Fetch Wine 11.3 Source
+      - name: Fetch GameNative Wine Source
         run: |
-          wget -q https://dl.winehq.org/wine/source/11.x/wine-11.3.tar.xz -O wine-11.3.tar.xz
-          tar -xJf wine-11.3.tar.xz --strip-components=1
-          rm wine-11.3.tar.xz
+          set -e
+          curl -fL "https://github.com/${WINE_REPO}/archive/${{ needs.check.outputs.wine_sha }}.tar.gz" -o wine-source.tar.gz
+          tar -xzf wine-source.tar.gz --strip-components=1
+          rm wine-source.tar.gz
 
       - name: Fetch GameNative Build Scripts and Patches
         run: |
