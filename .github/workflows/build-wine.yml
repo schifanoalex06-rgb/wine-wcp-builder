@@ -152,6 +152,7 @@ jobs:
           mv gamenative_repo/build-scripts .
           mkdir -p android
           mv gamenative_repo/android/patches ./android/patches
+          mv gamenative_repo/android/android_sysvshm ./android/android_sysvshm
           rm -rf gamenative_repo
           chmod +x build-scripts/*.sh
 
