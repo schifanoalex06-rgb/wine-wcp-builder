@@ -176,12 +176,12 @@ jobs:
         id: cache-wine-tools
         uses: actions/cache@v4
         with:
-          path: wine-src/wine-tools
-          key: wine-tools-${{ needs.check.outputs.wine_branch }}-${{ hashFiles('wine-src/configure.ac', 'wine-src/configure') }}
+          path: wine-tools
+          key: wine-tools-${{ needs.check.outputs.wine_branch }}-${{ hashFiles('configure.ac', 'configure') }}
 
       - name: Build wine-tools
         if: steps.cache-wine-tools.outputs.cache-hit != 'true'
-        working-directory: wine-src
+        
         run: |
           mkdir -p wine-tools && cd wine-tools
           ../configure --without-x --without-gstreamer --without-vulkan --without-wayland
@@ -189,7 +189,7 @@ jobs:
 
       - name: Build sysvshm library
         if: matrix.arch == 'aarch64'
-        working-directory: wine-src
+        
         run: |
           bash build-scripts/build-step-arm64ec.sh --build-sysvshm
 
