@@ -128,6 +128,18 @@ jobs:
           wget https://github.com/GameNative/termux-on-gha/releases/download/build-20260218/termuxfs-${{ matrix.arch }}.tar
           tar -xf termuxfs-${{ matrix.arch }}.tar
 
+      - name: Verify TermuxFS X11 headers
+        if: matrix.arch == 'aarch64'
+        run: |
+          set -e
+          DEPS="$HOME/termuxfs/aarch64/data/data/com.termux/files/usr"
+
+          echo "Checking for X11 headers..."
+          test -f "$DEPS/include/X11/Xlib.h"
+
+          echo "X11 headers found:"
+          ls -lah "$DEPS/include/X11" | head -30
+
       - name: Set up LLVM MinGW toolchain
         run: |
           set -e
