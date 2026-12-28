@@ -116,12 +116,12 @@ jobs:
         run: sudo bash scripts/setup-deps.sh
 
       
-      # Download Wine 11.3 source
+      # ── Fetch Wine 11.3 Source ─────────────────────────────
       - name: Fetch Wine 11.3 Source
         run: |
           git clone --depth 1 --branch wine-11.3 https://github.com/wine-mirror/wine.git wine-src
 
-      # Download matching GameNative Android build scripts and patches
+      # ── Download GameNative Build Scripts and Patches ─────
       - name: Fetch GameNative Build Scripts and Patches
         run: |
           git clone --depth 1 --branch proton_10.0 https://github.com/GameNative/proton-wine.git gamenative_repo
@@ -130,10 +130,10 @@ jobs:
           cp -a gamenative_repo/android/. wine-src/android/
           cp gamenative_repo/autogen.sh wine-src/
           rm -rf gamenative_repo
+          chmod +x wine-src/autogen.sh
           chmod +x wine-src/build-scripts/*.sh
 
-      # ── Apply FL Studio signature verification fix ────────────────────
-      
+      # ── Apply FL Studio Signature Fix ──────────────────────
       - name: Apply FL Studio Signature Fix
         working-directory: wine-src
         run: |
@@ -143,54 +143,17 @@ jobs:
           patch -p1 --forward --batch < fl-studio-fix.patch
           rm fl-studio-fix.patch
 
-
-
-      # ── Termux sysroot ─────────────────────────────────────────────────
-      - name: Download termuxfs
+      # ── Download Vulkan XML ────────────────────────────────
+      - name: Download Vulkan XML
         run: |
-          mkdir -p "$HOME/termuxfs/${{ matrix.arch }}"
-          cd "$HOME/termuxfs/${{ matrix.arch }}"
-          wget -q "https://github.com/${TERMUXFS_REPO}/releases/download/${TERMUXFS_TAG}/termuxfs-${{ matrix.arch }}.tar"
-          tar -xf "termuxfs-${{ matrix.arch }}.tar"
+          wget -q https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/v1.4.34/xml/vk.xml -O wine-src/dlls/winevulkan/vk.xml
+          wget -q https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/v1.4.34/xml/video.xml -O wine-src/dlls/winevulkan/video.xml
 
-
-      # ── Android NDK ────────────────────────────────────────────────────
-      - name: Cache Android NDK
-        id: cache-ndk
-        uses: actions/cache@v4
-        with:
-          path: ~/Android/Sdk/ndk/${{ env.NDK_VERSION }}
-          key: android-ndk-r27d
-
-      - name: Setup Android NDK
-        if: steps.cache-ndk.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p "$HOME/Android/Sdk/ndk"
-          cd "$HOME/Android/Sdk/ndk"
-          wget -q https://dl.google.com/android/repository/android-ndk-r27d-linux.zip
-          unzip -q android-ndk-r27d-linux.zip
-          mv android-ndk-r27d "${{ env.NDK_VERSION }}"
-
-      # ── LLVM MinGW (bylaws fork) ────────────────────────────────────────
-      - name: Cache LLVM MinGW
-        id: cache-llvm-mingw
-        uses: actions/cache@v4
-        with:
-          path: ~/toolchains/llvm-mingw-${{ env.LLVM_MINGW_VERSION }}-ucrt-ubuntu-22.04-x86_64
-          key: bylaws-llvm-mingw-${{ env.LLVM_MINGW_VERSION }}
-
-      - name: Setup LLVM MinGW
-        if: steps.cache-llvm-mingw.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p "$HOME/toolchains"
-          cd "$HOME/toolchains"
-          wget -q "https://github.com/${LLVM_MINGW_REPO}/releases/download/${LLVM_MINGW_VERSION}/llvm-mingw-${LLVM_MINGW_VERSION}-ucrt-ubuntu-22.04-x86_64.tar.xz"
-          tar -xf "llvm-mingw-${LLVM_MINGW_VERSION}-ucrt-ubuntu-22.04-x86_64.tar.xz"
-
-      # ── Build Wine ──────────────────────────────────────────────────────
+      # ── Run autogen ────────────────────────────────────────
       - name: Run autogen
         working-directory: wine-src
-        run: bash autogen.sh
+        run: |
+          bash autogen.sh
 
       - name: Cache wine-tools
         id: cache-wine-tools
