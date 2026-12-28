@@ -116,39 +116,26 @@ jobs:
         run: sudo bash scripts/setup-deps.sh
 
       
-      # ── Clone Wine source ──────────────────────────────────────────────
-      - name: Clone Wine
+      # Download Wine 11.3 source
+      - name: Fetch Wine 11.3 Source
         run: |
-          git clone --depth=1 --branch "${WINE_BRANCH}" \
-            "https://github.com/${WINE_REPO}.git" wine-src
+          wget -q https://github.com/Kron4ek/Wine-Builds/releases/download/11.3/wine-11.3-src.tar.gz
+          mkdir -p wine-src
+          tar -xzf wine-11.3-src.tar.gz -C wine-src --strip-components=1
+          rm wine-11.3-src.tar.gz
+
+      # Download matching GameNative Android build scripts and patches
+      - name: Fetch GameNative Build Scripts and Patches
+        run: |
+          git clone --depth 1 --branch proton_10.0 https://github.com/GameNative/proton-wine.git gamenative_repo
+          cp -a gamenative_repo/build-scripts wine-src/
+          mkdir -p wine-src/android
+          cp -a gamenative_repo/android/. wine-src/android/
+          rm -rf gamenative_repo
+          chmod +x wine-src/build-scripts/*.sh
 
       # ── Apply FL Studio signature verification fix ────────────────────
-      - name: Apply FL Studio signature verification fix
-        working-directory: wine-src
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch --depth=2 origin a358d7ecf13b420d7fa65d54fcad1f96003d7a48
-          git cherry-pick FETCH_HEAD || {
-            git checkout --ours -- dlls/crypt32/crypt32_private.h
-            python3 - <<'PY'
-          from pathlib import Path
-          p = Path("dlls/crypt32/crypt32_private.h")
-          s = p.read_text()
-          needle = "    BYTE **sig_value, DWORD *sig_len);\n"
-          addition = """    BYTE **sig_value, DWORD *sig_len);
-
-          /* Encodes authenticated attributes without changing their order. */
-          BOOL CRYPT_AsnEncodePKCSAttributesUnsorted(const CRYPT_ATTRIBUTES *attributes,
-           BYTE **pbEncoded, DWORD *pcbEncoded);
-          """
-          if needle not in s:
-              raise SystemExit("Could not find the expected declaration in crypt32_private.h")
-          p.write_text(s.replace(needle, addition, 1))
-          PY
-            git add dlls/crypt32/crypt32_private.h
-            git cherry-pick --continue
-          }
+      
 
       # ── Termux sysroot ─────────────────────────────────────────────────
       - name: Download termuxfs
