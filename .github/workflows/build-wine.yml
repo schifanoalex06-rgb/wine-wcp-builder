@@ -182,7 +182,6 @@ jobs:
 
       - name: Build wine-tools
         if: steps.cache-wine-tools.outputs.cache-hit != 'true'
-        
         run: |
           mkdir -p wine-tools && cd wine-tools
           ../configure --without-x --without-gstreamer --without-vulkan --without-wayland
@@ -193,7 +192,7 @@ jobs:
         run: |
           bash build-scripts/build-step-arm64ec.sh --build-sysvshm
 
-                  # ── Configure Wine ─────────────────────────────
+      # ── Configure Wine ─────────────────────────────
       - name: Configure Wine
         run: |
           if [ "${{ matrix.arch }}" == "x86_64" ]; then
@@ -203,7 +202,7 @@ jobs:
           fi
 
       # ── Diagnose Configure Failure ─────────────────
-      - name: Diagnose Wine Configure Failure
+      - name: Diagnose Configure Failure
         if: always()
         run: |
           echo "===== COMPILER ERRORS ====="
@@ -221,7 +220,6 @@ jobs:
           fi
 
       # ── Install Wine ───────────────────────────────
-            # ── Install Wine ───────────────────────────────
       - name: Install Wine
         run: |
           if [ "${{ matrix.arch }}" == "x86_64" ]; then
