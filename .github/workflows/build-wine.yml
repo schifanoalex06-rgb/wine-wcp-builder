@@ -190,7 +190,6 @@ jobs:
 
       - name: Build sysvshm library
         if: matrix.arch == 'aarch64'
-        
         run: |
           bash build-scripts/build-step-arm64ec.sh --build-sysvshm
 
