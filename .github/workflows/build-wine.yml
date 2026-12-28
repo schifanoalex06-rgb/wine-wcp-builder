@@ -128,6 +128,7 @@ jobs:
           cp -a gamenative_repo/build-scripts wine-src/
           mkdir -p wine-src/android
           cp -a gamenative_repo/android/. wine-src/android/
+          cp gamenative_repo/autogen.sh wine-src/
           rm -rf gamenative_repo
           chmod +x wine-src/build-scripts/*.sh
 
